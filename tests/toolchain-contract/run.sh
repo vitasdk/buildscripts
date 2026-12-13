@@ -169,4 +169,27 @@ if [ "${float_abi}" = "softfp" ]; then
     done
 fi
 
+echo "checking segment headroom at exact 64 KiB boundary"
+"${CC}" -Wl,-q -nostdlib "${srcdir}/segment-headroom.S" \
+    -o "${workdir}/segment-headroom.elf"
+load_segs=$("${READELF}" -lW "${workdir}/segment-headroom.elf" |
+    awk '$1 == "LOAD" { print $3, $6 }')
+seg0_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $1 }')
+seg0_memsz=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $2 }')
+seg1_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 2 { print $1 }')
+if [ -z "${seg0_vaddr}" ] || [ -z "${seg0_memsz}" ] || [ -z "${seg1_vaddr}" ]; then
+    echo "expected two PT_LOAD segments in segment-headroom.elf" >&2
+    exit 1
+fi
+headroom=$(( seg1_vaddr - (seg0_vaddr + seg0_memsz) ))
+if [ "${headroom}" -lt 65536 ]; then
+    echo "insufficient SCE metadata headroom between PT_LOAD segments: ${headroom} bytes (expected >= 65536)" >&2
+    exit 1
+fi
+if [ -x "${VITASDK}/bin/vita-elf-create" ]; then
+    "${VITASDK}/bin/vita-elf-create" -n \
+        "${workdir}/segment-headroom.elf" \
+        "${workdir}/segment-headroom.velf"
+fi
+
 echo "Vita GCC/binutils contract OK"
