@@ -107,10 +107,10 @@ set(VDPM_REPOSITORY https://github.com/vitasdk/vdpm.git
 set(VITA_MAKEPKG_REPOSITORY https://github.com/vitasdk/vita-makepkg.git
     CACHE STRING "vita-makepkg repository URL or local path")
 
-set(NEWLIB_TAG 2e428297c0b6aefd830c5a75a7daa7e774562a42 CACHE STRING "newlib branch, commit id or tag")
-set(SAMPLES_TAG fe8fbef570f3280586c0c20157146e3faefb2181 CACHE STRING "samples branch, commit id or tag")
+set(NEWLIB_TAG ae1fd167f9d08119b27186d7f8ec37a05ed54671 CACHE STRING "newlib branch, commit id or tag")
+set(SAMPLES_TAG 974d32bd751190b59100d8967ac7dabf825599e7 CACHE STRING "samples branch, commit id or tag")
 set(HEADERS_TAG c00157c2abd6dfa05c126e7f2f4efb29e8431ba6 CACHE STRING "vita-headers branch, commit id or tag")
-set(TOOLCHAIN_TAG b8c08f5de10ba8c787173faa5fbf873d852404ab CACHE STRING "vita-toolchain branch, commit id or tag")
-set(PTHREAD_TAG 11d2e5722d98c86f33c908fc47b2cf6e55205db5 CACHE STRING "pthread-embedded branch, commit id or tag")
+set(TOOLCHAIN_TAG b91658c16525fde0f3ec1f86c7f5be97bc7d1be7 CACHE STRING "vita-toolchain branch, commit id or tag")
+set(PTHREAD_TAG 808fe17c06a133f8f97f9dc5b0f56b1c7d96c766 CACHE STRING "pthread-embedded branch, commit id or tag")
 set(VDPM_TAG v0.1.6 CACHE STRING "vdpm branch, commit id or tag")
 set(VITA_MAKEPKG_TAG bbd1b18731cf8b6a69a18c9acdefd79a5b8c36eb CACHE STRING "vita-makepkg branch, commit id or tag")
