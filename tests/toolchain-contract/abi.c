@@ -1,5 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <inttypes.h>
+#include <newlib.h>
 
 #ifndef __vita__
 #error "__vita__ must be predefined by the Vita compiler"
@@ -7,6 +9,14 @@
 
 #ifndef __ARM_EABI__
 #error "Vita uses ARM EABI"
+#endif
+
+#ifndef _WANT_IO_C99_FORMATS
+#error "newlib must be built with --enable-newlib-io-c99-formats"
+#endif
+
+#ifndef SCNu8
+#error "<inttypes.h> must expose 8-bit SCN* macros when C99 formats are enabled"
 #endif
 
 /*
