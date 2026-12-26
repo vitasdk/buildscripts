@@ -6,8 +6,9 @@ set -eu
 CC="${VITASDK}/bin/arm-vita-eabi-gcc"
 CXX="${VITASDK}/bin/arm-vita-eabi-g++"
 READELF="${VITASDK}/bin/arm-vita-eabi-readelf"
+ELF_CREATE="${VITASDK}/bin/vita-elf-create"
 
-for tool in "${CC}" "${CXX}" "${READELF}"; do
+for tool in "${CC}" "${CXX}" "${READELF}" "${ELF_CREATE}"; do
     if [ ! -x "${tool}" ]; then
         echo "missing tool: ${tool}" >&2
         exit 1
@@ -181,15 +182,18 @@ if [ -z "${seg0_vaddr}" ] || [ -z "${seg0_memsz}" ] || [ -z "${seg1_vaddr}" ]; t
     echo "expected two PT_LOAD segments in segment-headroom.elf" >&2
     exit 1
 fi
-headroom=$(( seg1_vaddr - (seg0_vaddr + seg0_memsz) ))
+seg0_end=$(( seg0_vaddr + seg0_memsz ))
+if [ $(( seg0_end % 65536 )) -ne 0 ]; then
+    printf 'first PT_LOAD of segment-headroom.elf ends at 0x%x, not on a 64 KiB boundary\n' "${seg0_end}" >&2
+    exit 1
+fi
+headroom=$(( seg1_vaddr - seg0_end ))
 if [ "${headroom}" -lt 65536 ]; then
     echo "insufficient SCE metadata headroom between PT_LOAD segments: ${headroom} bytes (expected >= 65536)" >&2
     exit 1
 fi
-if [ -x "${VITASDK}/bin/vita-elf-create" ]; then
-    "${VITASDK}/bin/vita-elf-create" -n \
-        "${workdir}/segment-headroom.elf" \
-        "${workdir}/segment-headroom.velf"
-fi
+"${ELF_CREATE}" -n \
+    "${workdir}/segment-headroom.elf" \
+    "${workdir}/segment-headroom.velf"
 
 echo "Vita GCC/binutils contract OK"

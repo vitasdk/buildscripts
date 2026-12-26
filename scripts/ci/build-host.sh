@@ -163,6 +163,8 @@ smoke_test_bootstrap() {
 	# vdpm ships pacman under libexec/vdpm, not bin/.
 	${run[@]+"${run[@]}"} "$install_root/libexec/vdpm/pacman" --version >/dev/null
 	${run[@]+"${run[@]}"} "$install_root/bin/arm-vita-eabi-gcc" --version
+	VITASDK="$install_root" ${run[@]+"${run[@]}"} \
+		"$repo_root/tests/toolchain-contract/run.sh"
 	probe_pc="$install_root/arm-vita-eabi/lib/pkgconfig/vitasdk-wrapper-probe.pc"
 	mkdir -p "$(dirname "$probe_pc")"
 	cat > "$probe_pc" <<'EOF'
@@ -351,6 +353,7 @@ build_musl_host() {
 				VITASDK="$install_root" "$install_root/bin/vdpm" --help >/dev/null
 				"$install_root/libexec/vdpm/pacman" --version >/dev/null
 				"$install_root/bin/arm-vita-eabi-gcc" --version
+				VITASDK="$install_root" /src/tests/toolchain-contract/run.sh
 			fi
 		'
 	stage_and_write_provenance
