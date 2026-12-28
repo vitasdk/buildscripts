@@ -109,7 +109,7 @@ set(VITA_MAKEPKG_REPOSITORY https://github.com/vitasdk/vita-makepkg.git
 
 set(NEWLIB_TAG 0decd3d1a136ecfb5250ed649dd8230fd580ef1a CACHE STRING "newlib branch, commit id or tag")
 set(SAMPLES_TAG 041601e4ccccf53a7d29070da0ac7b1b732a0c57 CACHE STRING "samples branch, commit id or tag")
-set(HEADERS_TAG 9bd9a56e151a12ed6b4040590317e351e7d1fcf9 CACHE STRING "vita-headers branch, commit id or tag")
+set(HEADERS_TAG 727e7aaf4ae9521e731fbdae89710dc454d0b2b8 CACHE STRING "vita-headers branch, commit id or tag")
 set(TOOLCHAIN_TAG 9861987ac56ba495b00d39673c88495b9801bdd8 CACHE STRING "vita-toolchain branch, commit id or tag")
 set(PTHREAD_TAG f9b43e0259e97195c1ce56656c7dc256b70b956a CACHE STRING "pthread-embedded branch, commit id or tag")
 set(VDPM_TAG v0.1.6 CACHE STRING "vdpm branch, commit id or tag")
