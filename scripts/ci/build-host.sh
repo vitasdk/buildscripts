@@ -443,13 +443,13 @@ x86_64-w64-mingw32)
 	;;
 x86_64-unknown-freebsd)
 	install_dependencies
-	scripts/setup-freebsd-cross.sh 14.3 "$PWD/freebsd-cross" x86_64
+	scripts/setup-freebsd-cross.sh 14.5 "$PWD/freebsd-cross" x86_64
 	export PATH="$PWD/freebsd-cross/bin:$PATH"
 	extra_cmake_args+=(-DCMAKE_TOOLCHAIN_FILE="$repo_root/cmake/toolchains/x86_64-unknown-freebsd.cmake")
 	;;
 aarch64-unknown-freebsd)
 	install_dependencies
-	scripts/setup-freebsd-cross.sh 14.3 "$PWD/freebsd-cross" aarch64
+	scripts/setup-freebsd-cross.sh 14.5 "$PWD/freebsd-cross" aarch64
 	export PATH="$PWD/freebsd-cross/bin:$PATH"
 	extra_cmake_args+=(-DCMAKE_TOOLCHAIN_FILE="$repo_root/cmake/toolchains/aarch64-unknown-freebsd.cmake")
 	;;

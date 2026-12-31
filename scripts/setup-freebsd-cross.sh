@@ -6,7 +6,7 @@
 # way they do for mingw or musl hosts.
 #
 # Usage: setup-freebsd-cross.sh <freebsd-version> <destdir> [arch]
-#   e.g. setup-freebsd-cross.sh 14.3 /opt/freebsd-cross x86_64
+#   e.g. setup-freebsd-cross.sh 14.5 /opt/freebsd-cross x86_64
 # Afterwards add <destdir>/bin to PATH and configure with
 #   -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/<arch>-unknown-freebsd.cmake
 #
@@ -29,7 +29,7 @@ sysroot="$destdir/sysroot"
 bindir="$destdir/bin"
 mkdir -p "$sysroot" "$bindir"
 
-base_url="https://archive.freebsd.org/old-releases/${fbsd_arch}/${version}-RELEASE/base.txz"
+base_url="https://download.freebsd.org/releases/${fbsd_arch}/${version}-RELEASE/base.txz"
 echo "Fetching $base_url"
 curl -fL "$base_url" |
     tar -xJf - -C "$sysroot" ./lib ./usr/lib ./usr/include ./usr/libdata
