@@ -6,8 +6,9 @@ set -eu
 CC="${VITASDK}/bin/arm-vita-eabi-gcc"
 CXX="${VITASDK}/bin/arm-vita-eabi-g++"
 READELF="${VITASDK}/bin/arm-vita-eabi-readelf"
+ELF_CREATE="${VITASDK}/bin/vita-elf-create"
 
-for tool in "${CC}" "${CXX}" "${READELF}"; do
+for tool in "${CC}" "${CXX}" "${READELF}" "${ELF_CREATE}"; do
     if [ ! -x "${tool}" ]; then
         echo "missing tool: ${tool}" >&2
         exit 1
@@ -168,5 +169,43 @@ if [ "${float_abi}" = "softfp" ]; then
             "${shimmed_function} resolved against the softfp shim wrapper"
     done
 fi
+
+# vita-elf-create appends SCE metadata to the first segment, so the linker must
+# leave room before the second one wherever the first one ends. Just short of a
+# 64 KiB boundary is as tight as exactly on it: the next boundary is then only a
+# few bytes away.
+check_segment_headroom()
+{
+    text_size=$1
+    elf="${workdir}/segment-headroom-${text_size}.elf"
+
+    echo "checking segment headroom with ${text_size} bytes of text"
+    "${CC}" -Wl,-q -nostdlib -DTEXT_SIZE="${text_size}" \
+        "${srcdir}/segment-headroom.S" -o "${elf}"
+    load_segs=$("${READELF}" -lW "${elf}" |
+        awk '$1 == "LOAD" { print $3, $6 }')
+    seg0_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $1 }')
+    seg0_memsz=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $2 }')
+    seg1_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 2 { print $1 }')
+    if [ -z "${seg0_vaddr}" ] || [ -z "${seg0_memsz}" ] || [ -z "${seg1_vaddr}" ]; then
+        echo "expected two PT_LOAD segments with ${text_size} bytes of text" >&2
+        exit 1
+    fi
+    seg0_end=$(( seg0_vaddr + seg0_memsz ))
+    if [ $(( seg0_end % 65536 )) -ne $(( text_size % 65536 )) ]; then
+        printf 'first PT_LOAD with %s bytes of text ends at 0x%x, not at that offset from a 64 KiB boundary\n' \
+            "${text_size}" "${seg0_end}" >&2
+        exit 1
+    fi
+    headroom=$(( seg1_vaddr - seg0_end ))
+    if [ "${headroom}" -lt 65536 ]; then
+        echo "insufficient SCE metadata headroom with ${text_size} bytes of text: ${headroom} bytes (expected >= 65536)" >&2
+        exit 1
+    fi
+    "${ELF_CREATE}" -n "${elf}" "${elf%.elf}.velf"
+}
+
+check_segment_headroom 0x10000
+check_segment_headroom 0xfff0
 
 echo "Vita GCC/binutils contract OK"
