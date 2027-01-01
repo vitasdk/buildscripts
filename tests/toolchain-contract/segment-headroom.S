@@ -2,7 +2,7 @@
 .global _start
 _start:
     bx lr
-.balign 0x10000
+.org TEXT_SIZE
 .data
 .global data_sym
 data_sym:

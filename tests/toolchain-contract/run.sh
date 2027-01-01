@@ -170,30 +170,42 @@ if [ "${float_abi}" = "softfp" ]; then
     done
 fi
 
-echo "checking segment headroom at exact 64 KiB boundary"
-"${CC}" -Wl,-q -nostdlib "${srcdir}/segment-headroom.S" \
-    -o "${workdir}/segment-headroom.elf"
-load_segs=$("${READELF}" -lW "${workdir}/segment-headroom.elf" |
-    awk '$1 == "LOAD" { print $3, $6 }')
-seg0_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $1 }')
-seg0_memsz=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $2 }')
-seg1_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 2 { print $1 }')
-if [ -z "${seg0_vaddr}" ] || [ -z "${seg0_memsz}" ] || [ -z "${seg1_vaddr}" ]; then
-    echo "expected two PT_LOAD segments in segment-headroom.elf" >&2
-    exit 1
-fi
-seg0_end=$(( seg0_vaddr + seg0_memsz ))
-if [ $(( seg0_end % 65536 )) -ne 0 ]; then
-    printf 'first PT_LOAD of segment-headroom.elf ends at 0x%x, not on a 64 KiB boundary\n' "${seg0_end}" >&2
-    exit 1
-fi
-headroom=$(( seg1_vaddr - seg0_end ))
-if [ "${headroom}" -lt 65536 ]; then
-    echo "insufficient SCE metadata headroom between PT_LOAD segments: ${headroom} bytes (expected >= 65536)" >&2
-    exit 1
-fi
-"${ELF_CREATE}" -n \
-    "${workdir}/segment-headroom.elf" \
-    "${workdir}/segment-headroom.velf"
+# vita-elf-create appends SCE metadata to the first segment, so the linker must
+# leave room before the second one wherever the first one ends. Just short of a
+# 64 KiB boundary is as tight as exactly on it: the next boundary is then only a
+# few bytes away.
+check_segment_headroom()
+{
+    text_size=$1
+    elf="${workdir}/segment-headroom-${text_size}.elf"
+
+    echo "checking segment headroom with ${text_size} bytes of text"
+    "${CC}" -Wl,-q -nostdlib -DTEXT_SIZE="${text_size}" \
+        "${srcdir}/segment-headroom.S" -o "${elf}"
+    load_segs=$("${READELF}" -lW "${elf}" |
+        awk '$1 == "LOAD" { print $3, $6 }')
+    seg0_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $1 }')
+    seg0_memsz=$(printf '%s\n' "${load_segs}" | awk 'NR == 1 { print $2 }')
+    seg1_vaddr=$(printf '%s\n' "${load_segs}" | awk 'NR == 2 { print $1 }')
+    if [ -z "${seg0_vaddr}" ] || [ -z "${seg0_memsz}" ] || [ -z "${seg1_vaddr}" ]; then
+        echo "expected two PT_LOAD segments with ${text_size} bytes of text" >&2
+        exit 1
+    fi
+    seg0_end=$(( seg0_vaddr + seg0_memsz ))
+    if [ $(( seg0_end % 65536 )) -ne $(( text_size % 65536 )) ]; then
+        printf 'first PT_LOAD with %s bytes of text ends at 0x%x, not at that offset from a 64 KiB boundary\n' \
+            "${text_size}" "${seg0_end}" >&2
+        exit 1
+    fi
+    headroom=$(( seg1_vaddr - seg0_end ))
+    if [ "${headroom}" -lt 65536 ]; then
+        echo "insufficient SCE metadata headroom with ${text_size} bytes of text: ${headroom} bytes (expected >= 65536)" >&2
+        exit 1
+    fi
+    "${ELF_CREATE}" -n "${elf}" "${elf%.elf}.velf"
+}
+
+check_segment_headroom 0x10000
+check_segment_headroom 0xfff0
 
 echo "Vita GCC/binutils contract OK"
